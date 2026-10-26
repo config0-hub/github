@@ -23,17 +23,14 @@ def _set_github_token(stack):
     if stack.inputvars.get("github_token"):
         stack.set_variable("github_token",
                            stack.inputvars["github_token"],
-                           tags="tf_exec_env",
                            types="str")
     elif stack.inputvars.get("GITHUB_TOKEN"):
         stack.set_variable("github_token",
                            stack.inputvars["GITHUB_TOKEN"],
-                           tags="tf_exec_env",
                            types="str")
     elif stack.inputvars.get("github_token_hash"):
         stack.set_variable("github_token",
-                           stack.serialize(stack.inputvars["github_token_hash"], json=False),
-                           tags="tf_exec_env",
+                           stack.deserialize(stack.inputvars["github_token_hash"], json=False),
                            types="str")
 
     if not stack.github_token:
