@@ -19,7 +19,6 @@ This stack creates a new SSH key pair and uploads its public half to a GitHub re
 | name | Alternative name configuration | null |
 | key_name | SSH key identifier for resource access. Also the EC2 key pair name, unique per account and region | null |
 | aws_default_region | AWS region of the key pair and of its SSM parameter | ap-northeast-1 |
-| github_token | GitHub authentication token for repository access | null |
 
 ## Dependencies
 

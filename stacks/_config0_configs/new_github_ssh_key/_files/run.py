@@ -42,11 +42,6 @@ def run(stackargs):
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
-    stack.parse.add_optional(key="github_token",
-                             tags="upload_key",
-                             types="str",
-                             default="null")
-
     # Declare execution groups
     stack.add_execgroup("config0-hub:::aws::ssh_key_pair",
                         "tf_execgroup")
