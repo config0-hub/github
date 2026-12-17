@@ -64,6 +64,9 @@ def run(stackargs):
         msg = "key_name or name variable has to be set"
         raise Exception(msg)
 
+    # GitHub rejects the 2048-bit RSA keys EC2 generates.
+    stack.set_variable("key_type", "ed25519", tags="tfvar", types="str")
+
     # Create the key pair. EC2 generates it and keeps the private half in
     # SSM; the ssh_key_pair row names that parameter, never the key.
     tf = TFConstructor(stack=stack,

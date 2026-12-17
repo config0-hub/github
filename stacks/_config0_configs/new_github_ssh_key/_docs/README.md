@@ -2,7 +2,9 @@
 
 ## Description
 
-This stack creates a new SSH key pair and uploads its public half to a GitHub repository as a read-only deploy key. EC2 generates the key pair in the `aws_default_region` of your AWS account and keeps the private half in SSM Parameter Store at `/ec2/keypair/<key_pair_id>`. The `ssh_key_pair` resource records `key_name`, `key_pair_id`, `public_key` and `private_key_ssm_path`, the name of that parameter. No Config0 state or record holds the private half. Removing the stack deletes the key pair, and AWS deletes the parameter with it.
+This stack creates an Ed25519 SSH key pair and uploads its public half to a GitHub repository as a read-only deploy key. EC2 generates the key pair in the `aws_default_region` of your AWS account and keeps the private half in SSM Parameter Store at `/ec2/keypair/<key_pair_id>`. The `ssh_key_pair` resource records `key_name`, `key_pair_id`, `public_key` and `private_key_ssm_path`, the name of that parameter. No Config0 state or record holds the private half. Removing the stack deletes the key pair, and AWS deletes the parameter with it.
+
+If this stack created an RSA key pair, running it again replaces the EC2 key pair and its SSM parameter. The stack uploads the new public key to GitHub. Use the new `private_key_ssm_path` wherever you referenced the old parameter.
 
 ## Variables
 
