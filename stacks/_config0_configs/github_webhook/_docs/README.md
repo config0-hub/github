@@ -1,25 +1,26 @@
-# GitHub Webhook Stack
+# GitHub repository webhook
 
-## Description
-This stack creates a GitHub webhook for a repository. It allows you to set up automated notifications to be sent from GitHub to a specified URL when certain events occur in your repository.
+GitHub sends selected repository events to `url`. The stack reads the token
+from `github_token`, `GITHUB_TOKEN` or the base64-encoded `github_token_hash`
+input variable, in that order.
 
 ## Variables
 
 ### Required
 | Name | Description | Default |
 |------|-------------|---------|
-| name | Configuration for name | &nbsp; |
+| name | Config0 resource name for the webhook | &nbsp; |
 | url | Webhook destination URL | &nbsp; |
-| repo | Configuration for repo | &nbsp; |
-| secret | Configuration for secret | _random |
+| repo | GitHub repository name | &nbsp; |
 
 ### Optional
 | Name | Description | Default |
 |------|-------------|---------|
-| insecure_ssl | Configuration for insecure SSL | true |
-| active | Configuration for whether the webhook is active | true |
-| content_type | Configuration for content type | json |
-| events | Events that trigger the webhook | push,pull_request |
+| secret | Shared secret for signing payloads | `_random` |
+| insecure_ssl | Skip TLS certificate verification. Set to `false` to verify the certificate. | `true` |
+| active | Enable deliveries | `true` |
+| content_type | Payload format, `json` or `form` | `json` |
+| events | Comma-separated event names without spaces | `push,pull_request` |
 
 ## Dependencies
 

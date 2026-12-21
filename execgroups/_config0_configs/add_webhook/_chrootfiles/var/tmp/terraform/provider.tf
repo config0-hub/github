@@ -7,8 +7,7 @@ terraform {
 
   required_providers {
     github = {
-      source = "integrations/github"
-      # Use a specific version or constraint for stability
+      source  = "integrations/github"
       version = ">= 5.0.0"
     }
   }

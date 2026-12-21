@@ -1,7 +1,12 @@
-# GitHub SSH Key Upload
+# Upload a GitHub deploy key
 
-## Description
-This stack uploads SSH public keys to GitHub repositories as deploy keys. It handles the secure storage, retrieval, and deployment of SSH keys to specified GitHub repositories with configurable access permissions.
+Supply `repo` and either `key_name` or `name`. The stack prefers `key_name`.
+It reads the GitHub token from `github_token`, `GITHUB_TOKEN` or the
+base64-encoded `github_token_hash` input variable, in that order.
+
+The stack checks `public_key_hash`, then the `public_key` argument, then the
+base64-encoded `public_key` input variable. If none is set, it looks up one
+`ssh_key_pair` with the chosen name in the target AWS account.
 
 ## Variables
 
@@ -13,11 +18,11 @@ This stack uploads SSH public keys to GitHub repositories as deploy keys. It han
 ### Optional
 | Name | Description | Default |
 |------|-------------|---------|
-| key_name | SSH key identifier for resource access | None |
-| name | Alternative name for the key_name | None |
-| public_key_hash | SSH public key in hashed/base64 format | None |
-| public_key | SSH public key content | None |
-| read_only | Set read-only access to repo | "true" |
+| key_name | GitHub deploy key title and name for the `ssh_key_pair` lookup | `None` |
+| name | Alternative name for the key_name | `None` |
+| public_key_hash | Base64-encoded SSH public key, not a digest | `None` |
+| public_key | Plain SSH public key text | `None` |
+| read_only | Restrict access to reads. Set to `false` to allow pushes. | `true` |
 
 ## Dependencies
 

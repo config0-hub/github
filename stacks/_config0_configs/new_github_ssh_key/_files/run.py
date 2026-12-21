@@ -19,41 +19,33 @@ from config0_publisher.terraform import TFConstructor
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Create an EC2 key pair and register its public key as a GitHub deploy key."""
     stack = newStack(stackargs)
 
-    # Required parameters
     stack.parse.add_required(key="repo",
                              tags="upload_key",
                              types="str")
 
-    # Optional parameters
-    stack.parse.add_optional(key="name",
-                             default='null')
+    stack.parse.add_optional(key="name", default='null')
 
     stack.parse.add_optional(key="key_name",
                              tags="tfvar,db,upload_key",
                              default='null')
 
-    # The key pair's region. AWS keeps the private half in SSM there.
+    # EC2 stores the private key in Parameter Store in this AWS region.
     stack.parse.add_optional(key="aws_default_region",
                              default="ap-northeast-1",
                              tags="tfvar,db,resource,tf_exec_env",
                              types="str")
 
-    # Declare execution groups
-    stack.add_execgroup("config0-hub:::aws::ssh_key_pair",
-                        "tf_execgroup")
+    stack.add_execgroup("config0-hub:::aws::ssh_key_pair", "tf_execgroup")
     stack.add_substack("config0-hub:::config0_core::tf_executor")
     stack.add_substack("config0-hub:::github::github_ssh_upload")
 
-    # Initialize Variables in stack
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
 
-    # Set key_name if not provided but name is available
     if not stack.get_attr("key_name") and stack.get_attr("name"):
         stack.set_variable("key_name",
                            stack.name,
@@ -64,11 +56,10 @@ def run(stackargs):
         msg = "key_name or name variable has to be set"
         raise Exception(msg)
 
-    # GitHub rejects the 2048-bit RSA keys EC2 generates.
+    # Request Ed25519 instead of the EC2 default key type.
     stack.set_variable("key_type", "ed25519", tags="tfvar", types="str")
 
-    # Create the key pair. EC2 generates it and keeps the private half in
-    # SSM; the ssh_key_pair row names that parameter, never the key.
+    # Record the SSM path, not the private key.
     tf = TFConstructor(stack=stack,
                        provider="aws",
                        execgroup_name=stack.tf_execgroup.name,
@@ -83,10 +74,8 @@ def run(stackargs):
 
     stack.tf_executor.insert(display=True, **tf.get())
 
-    # Upload the public half to GitHub. github_ssh_upload reads it from the
-    # ssh_key_pair row and derives its own stateful_id.
-    arguments = stack.get_tagged_vars(tag="upload_key",
-                                      output="dict")
+    # github_ssh_upload checks the public_key input variable before the ssh_key_pair record.
+    arguments = stack.get_tagged_vars(tag="upload_key", output="dict")
 
     human_description = f"pubkey {stack.key_name} to {stack.repo}"
     inputargs = {"arguments": arguments,

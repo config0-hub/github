@@ -1,15 +1,15 @@
 # Output variables to provide information about the created deploy key
 output "etag" {
-  description = "The ETag of the deploy key resource"
+  description = "ETag GitHub returns for the deploy key."
   value       = github_repository_deploy_key.default.etag
 }
 
 output "repository" {
-  description = "The name of the repository where the deploy key was added"
+  description = "Name of the repository that grants access to the key."
   value       = github_repository_deploy_key.default.repository
 }
 
 output "title" {
-  description = "The title/name of the deploy key"
+  description = "Deploy key title in GitHub."
   value       = github_repository_deploy_key.default.title
 }

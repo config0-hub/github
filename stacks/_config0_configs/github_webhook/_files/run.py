@@ -19,7 +19,7 @@ from config0_publisher.terraform import TFConstructor
 
 
 def _set_github_token(stack):
-    """Set GitHub token from available input variables."""
+    """Prefer a plain token over the base64-encoded input variable."""
     if stack.inputvars.get("github_token"):
         stack.set_variable("github_token",
                            stack.inputvars["github_token"],
@@ -38,11 +38,9 @@ def _set_github_token(stack):
 
 
 def run(stackargs):
-
-    # instantiate authoring stack
+    """Subscribe a webhook URL to the selected GitHub repository events."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="name")
 
     stack.parse.add_required(key="url",
@@ -76,26 +74,17 @@ def run(stackargs):
                              types="str",
                              default='push,pull_request')
 
-    # Add execgroup
-    stack.add_execgroup("config0-hub:::github::add_webhook",
-                        "tf_execgroup")
-
-    # Add substack
+    stack.add_execgroup("config0-hub:::github::add_webhook", "tf_execgroup")
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # Initialize Variables in stack
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
 
-    stack.set_variable("repository",
-                       stack.repo,
-                       tags="tfvar,db",
-                       types="str")
+    stack.set_variable("repository", stack.repo, tags="tfvar,db", types="str")
 
     _set_github_token(stack)
 
-    # use the terraform constructor (helper)
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        provider="github",
@@ -106,13 +95,8 @@ def run(stackargs):
 
     tf.include(maps={"webhook_url": "url"})
 
-    tf.output(keys=["etag",
-                    "events",
-                    "url",
-                    "repository"])
+    tf.output(keys=["etag", "events", "url", "repository"])
 
-    # finalize the tf_executor
-    stack.tf_executor.insert(display=True,
-                             **tf.get())
+    stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

@@ -1,25 +1,25 @@
 output "webhook_id" {
-  description = "The ID of the created webhook"
+  description = "GitHub repository webhook ID."
   value       = github_repository_webhook.default.id
 }
 
 output "etag" {
-  description = "The ETag of the webhook"
+  description = "ETag GitHub returns for the webhook."
   value       = github_repository_webhook.default.etag
 }
 
 output "events" {
-  description = "The list of events that trigger the webhook"
+  description = "GitHub events that trigger deliveries."
   value       = github_repository_webhook.default.events
 }
 
 output "url" {
-  description = "The URL of the webhook"
+  description = "Destination URL for webhook deliveries."
   value       = github_repository_webhook.default.configuration[0].url
   sensitive   = true
 }
 
 output "repository" {
-  description = "The repository where the webhook is installed"
+  description = "Name of the repository that sends the events."
   value       = github_repository_webhook.default.repository
 }

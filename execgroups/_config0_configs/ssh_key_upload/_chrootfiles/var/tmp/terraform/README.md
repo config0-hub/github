@@ -1,11 +1,13 @@
-# GitHub Deploy Key Module
+# GitHub deploy key
 
-This OpenTofu module creates a deploy key for a GitHub repository. Deploy keys are SSH keys that grant access to a single repository, allowing automated systems to pull or push code without using a personal account.
+This module grants an SSH key access to one GitHub repository. The key can
+read the repository by default. Set `read_only` to `false` to allow pushes.
 
 ## Requirements
 
 - OpenTofu >= 1.8.0
 - GitHub Provider ~> 5.0
+- A GitHub token with permission to add deploy keys. The `github_ssh_upload` stack sets `GITHUB_TOKEN` for the provider.
 
 ## Usage
 
@@ -13,7 +15,7 @@ This OpenTofu module creates a deploy key for a GitHub repository. Deploy keys a
 module "github_deploy_key" {
   source          = "./path/to/module"
   key_name        = "my-deploy-key"
-  public_key_hash = "base64_encoded_public_key"
+  public_key_hash = filebase64("${path.module}/deploy_key.pub")
   repository      = "my-repository"
   read_only       = true
 }
@@ -24,9 +26,9 @@ module "github_deploy_key" {
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | key_name | The title of the deploy key to be created | string | n/a | yes |
-| public_key_hash | The base64 encoded public key hash to use as the deploy key | string | n/a | yes |
-| read_only | Determines if the deploy key has read-only access or read-write access | bool | true | no |
-| repository | The GitHub repository where the deploy key will be added | string | "config0-private-test" | no |
+| public_key_hash | Base64-encoded SSH public key text, not a digest | string | n/a | yes |
+| read_only | Determines if the deploy key has read-only access or read-write access | bool | `true` | no |
+| repository | The GitHub repository where the deploy key will be added | string | `"config0-private-test"` | no |
 
 ## Outputs
 
@@ -36,19 +38,11 @@ module "github_deploy_key" {
 | repository | The name of the repository where the deploy key was added |
 | title | The title/name of the deploy key |
 
-## How to Generate a Deploy Key
+## Key format
 
-1. Generate an SSH key pair:
-   ```
-   ssh-keygen -t ed25519 -f deploy_key -C "deploy key for repository"
-   ```
-
-2. Base64 encode the public key:
-   ```
-   cat deploy_key.pub | base64
-   ```
-
-3. Use the encoded string as the value for `public_key_hash`
+The example reads `deploy_key.pub` next to the calling module. `filebase64`
+encodes the file once. The module decodes `public_key_hash` before sending
+the public key to GitHub. Keep the private key out of the repository.
 
 ## License
 

@@ -1,31 +1,32 @@
 variable "url" {
-  description = "The URL to which the payloads will be delivered"
+  description = "Destination URL for webhook deliveries."
   type        = string
 }
 
 variable "insecure_ssl" {
-  description = "Whether to allow insecure SSL connections to the webhook URL"
+  description = "Set to true to skip TLS certificate verification on delivery."
   type        = bool
   default     = true
 }
 
 variable "secret" {
-  description = "Secret key used to sign the webhook payload"
+  description = "Shared secret GitHub uses to sign webhook payloads."
   type        = string
   default     = "secret123"
   sensitive   = true
 }
 
 variable "active" {
-  description = "Whether the webhook is active"
+  description = "Enable webhook deliveries."
   type        = bool
   default     = true
 }
 
 variable "content_type" {
-  description = "The content type for the payload (json or form)"
+  description = "Payload format for deliveries: json or form."
   type        = string
   default     = "json"
+
   validation {
     condition     = contains(["json", "form"], var.content_type)
     error_message = "The content_type must be either 'json' or 'form'."
@@ -33,14 +34,13 @@ variable "content_type" {
 }
 
 variable "repository" {
-  description = "The name of the GitHub repository to add the webhook to"
+  description = "Name of the GitHub repository that sends the events."
   type        = string
   default     = "config0-private-test"
 }
 
 variable "events" {
-  description = "Comma-separated list of GitHub events to trigger the webhook"
+  description = "Comma-separated GitHub event names without spaces."
   type        = string
   default     = "push,pull_request"
 }
-

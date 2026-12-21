@@ -21,8 +21,7 @@ from config0_publisher.terraform import TFConstructor
 
 
 def _get_ssh_public_key(stack):
-    # The ssh_key_pair row the aws ssh_key_pair execgroup recorded in this
-    # run's AWS account (new_github_ssh_key makes it before this stack runs).
+    """Read the named key pair in the target AWS account and encode its public key."""
     _lookup = {
         "must_be_one": True,
         "resource_type": "ssh_key_pair",
@@ -38,10 +37,9 @@ def _get_ssh_public_key(stack):
 def _set_public_key(stack):
     _publish = None
 
-    # public key expected in base64
+    # The execgroup decodes public_key_hash. Only literal key text needs encoding.
     if not stack.get_attr("public_key_hash"):
         if stack.get_attr("public_key"):
-            # A literal public_key is the key's text; the execgroup takes base64.
             stack.set_variable("public_key_hash",
                                stack.serialize(stack.public_key, json=False),
                                tags="tfvar",
@@ -70,6 +68,7 @@ def _set_public_key(stack):
 
 
 def _set_github_token(stack):
+    """Prefer a plain token over the base64-encoded input variable."""
     if stack.inputvars.get("github_token"):
         stack.set_variable("github_token",
                            stack.inputvars["github_token"],
@@ -88,10 +87,9 @@ def _set_github_token(stack):
 
 
 def run(stackargs):
-    # instantiate authoring stack
+    """Add an SSH public key to one GitHub repository as a deploy key."""
     stack = newStack(stackargs)
 
-    # Add default variables
     stack.parse.add_required(key="repo")
 
     stack.parse.add_optional(key="key_name",
@@ -116,14 +114,9 @@ def run(stackargs):
                              types="bool",
                              default="true")
 
-    # Add execgroup
-    stack.add_execgroup("config0-hub:::github::ssh_key_upload",
-                        "tf_execgroup")
-
-    # Add substack
+    stack.add_execgroup("config0-hub:::github::ssh_key_upload", "tf_execgroup")
     stack.add_substack("config0-hub:::config0_core::tf_executor")
 
-    # Initialize Variables in stack
     stack.init_variables()
     stack.init_execgroups()
     stack.init_substacks()
@@ -146,7 +139,6 @@ def run(stackargs):
     _publish = _set_public_key(stack)
     _set_github_token(stack)
 
-    # use the terraform constructor (helper)
     tf = TFConstructor(stack=stack,
                        execgroup_name=stack.tf_execgroup.name,
                        provider="github",
@@ -157,11 +149,10 @@ def run(stackargs):
 
     tf.include(maps={"key_name": "title"})
 
-    # publish the info
+    # Request these UI fields only when the key came from a resource record.
     if _publish:
         tf.output(keys=["etag", "repository", "key_name"])
 
-    # finalize the tf_executor
     stack.tf_executor.insert(display=True, **tf.get())
 
     return stack.get_results()

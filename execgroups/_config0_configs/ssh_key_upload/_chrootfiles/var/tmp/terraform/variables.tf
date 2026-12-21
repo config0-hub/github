@@ -1,7 +1,8 @@
 # Input variables
 variable "key_name" {
-  description = "The title of the deploy key to be created"
+  description = "Title to display for the deploy key in GitHub."
   type        = string
+
   validation {
     condition     = length(var.key_name) > 0
     error_message = "The key_name value must not be empty."
@@ -9,9 +10,10 @@ variable "key_name" {
 }
 
 variable "public_key_hash" {
-  description = "The base64 encoded public key hash to use as the deploy key"
+  description = "Base64-encoded SSH public key, not a digest."
   type        = string
   sensitive   = true
+
   validation {
     condition     = length(var.public_key_hash) > 0
     error_message = "The public_key_hash value must not be empty."
@@ -19,14 +21,13 @@ variable "public_key_hash" {
 }
 
 variable "read_only" {
-  description = "Determines if the deploy key has read-only access or read-write access"
+  description = "Restrict the deploy key to read access. Set to false to allow pushes."
   type        = bool
   default     = true
 }
 
 variable "repository" {
-  description = "The GitHub repository where the deploy key will be added"
+  description = "Name of the GitHub repository that grants access to the key."
   type        = string
   default     = "config0-private-test"
 }
-
