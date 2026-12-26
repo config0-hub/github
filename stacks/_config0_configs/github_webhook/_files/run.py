@@ -33,7 +33,7 @@ def _set_github_token(stack):
                            stack.deserialize(stack.inputvars["github_token_hash"], json=False),
                            types="str")
 
-    if not stack.github_token:
+    if not stack.get_attr("github_token"):
         raise Exception("cannot retrieve github_token from inputargs")
 
 

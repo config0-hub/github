@@ -21,6 +21,7 @@ from config0_publisher.terraform import TFConstructor
 def run(stackargs):
     """Create an EC2 key pair and register its public key as a GitHub deploy key."""
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 900
 
     stack.parse.add_required(key="repo",
                              tags="upload_key",

@@ -16,7 +16,7 @@ input variable, in that order.
 ### Optional
 | Name | Description | Default |
 |------|-------------|---------|
-| secret | Shared secret for signing payloads | `_random` |
+| secret | Shared secret for signing payloads. Unset, each run sends GitHub a new secret that Config0 does not show. Set it yourself if the receiver checks signatures | `_random` |
 | insecure_ssl | Skip TLS certificate verification. Set to `false` to verify the certificate. | `true` |
 | active | Enable deliveries | `true` |
 | content_type | Payload format, `json` or `form` | `json` |
